@@ -1,4 +1,3 @@
-import path from "node:path"
 import type { NextConfig } from "next"
 
 const isGitHubPages = process.env.GITHUB_PAGES === "true"
@@ -29,8 +28,6 @@ const nextConfig: NextConfig = {
       unoptimized: true,
     },
   }),
-
-  outputFileTracingRoot: path.join(import.meta.dirname, "../../"),
 }
 
 export default nextConfig

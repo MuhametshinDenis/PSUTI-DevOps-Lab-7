@@ -61,6 +61,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
+import { nextStatuses } from "@/lib/api/appointments"
+import { servicesForBarber } from "@/lib/api/booking"
 import { readErrorMessage } from "@/lib/api/errors"
 import {
   ROLE_LABEL,
@@ -70,7 +72,7 @@ import {
   formatUtc,
   personName,
 } from "@/lib/api/labels"
-import type { AppointmentStatus, UserRole } from "@/lib/api/types"
+import type { AppointmentStatus } from "@/lib/api/types"
 
 const STATUS_ITEMS: { label: string; value: AppointmentStatus | "ALL" }[] = [
   { label: "Все", value: "ALL" },
@@ -79,20 +81,6 @@ const STATUS_ITEMS: { label: string; value: AppointmentStatus | "ALL" }[] = [
   { label: STATUS_LABEL.CANCELLED, value: "CANCELLED" },
   { label: STATUS_LABEL.COMPLETED, value: "COMPLETED" },
 ]
-
-function nextStatuses(status: AppointmentStatus, role: UserRole) {
-  if (status === "PENDING") {
-    return role === "CLIENT"
-      ? (["CANCELLED"] as const)
-      : (["CONFIRMED", "CANCELLED"] as const)
-  }
-  if (status === "CONFIRMED") {
-    return role === "CLIENT"
-      ? (["CANCELLED"] as const)
-      : (["COMPLETED", "CANCELLED"] as const)
-  }
-  return [] as const
-}
 
 export function BarberBookApp() {
   return (
@@ -681,12 +669,10 @@ function BookingFields({
   const [barberId, setBarberId] = useState<number | null>(null)
   const [serviceId, setServiceId] = useState<number | null>(null)
   const barber = barbers.find((item) => item.id === barberId)
-  const serviceItems = services
-    .filter(
-      (service) =>
-        service.isActive && (barber?.serviceIds.includes(service.id) ?? false)
-    )
-    .map((service) => ({ label: service.name, value: service.id }))
+  const serviceItems = servicesForBarber(services, barber).map((service) => ({
+    label: service.name,
+    value: service.id,
+  }))
 
   return (
     <FieldGroup>
