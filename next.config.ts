@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
   output: isGitHubPages ? "export" : "standalone",
 
   ...(isGitHubPages && {
-    basePath: "/PSUTI-DevOps-Lab-6-7",
+    basePath: "/PSUTI-DevOps-Lab-7",
     trailingSlash: true,
     images: {
       unoptimized: true,
